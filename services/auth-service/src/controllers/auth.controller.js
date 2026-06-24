@@ -62,7 +62,8 @@ exports.login = async(req,res)=>{
  const token =
  jwt.sign(
  {
-   userId:user._id
+     userId: user._id,
+   role: user.role
  },
  process.env.JWT_SECRET,
  {
@@ -71,5 +72,15 @@ exports.login = async(req,res)=>{
 
  res.json({token});
 };
+
+// profile
+exports.profile = async (req, res) => { 
+  try {
+    const user = await User.findById(req.user.userId).select('-password')
+    return res.json(user)
+  } catch (err) { 
+   return  res.status(500).json(err)
+  }
+}
 
 

@@ -3,10 +3,12 @@ require("express").Router();
 
 const {
  register,
- login
+ login,
+ profile
 }
 =
 require("../controllers/auth.controller");
+const authMiddleware = require("../middleware/auth.middleware");
 
 router.get("", (req, res) => { 
     res.send("Auth Service Running")
@@ -21,5 +23,7 @@ router.post(
  "/login",
  login
 );
+
+router.get('/profile',authMiddleware,profile)
 
 module.exports = router;

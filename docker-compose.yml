@@ -17,7 +17,8 @@ services:
     image: mongo:8
 
     ports:
-      - "27018:27017"
+      - "27018:27017" # Expose MongoDB on port 27018 locally
+    
     
     volumes:
       - mongo_data:/data/db
