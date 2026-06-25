@@ -7,7 +7,6 @@ const authRoutes = require('./routes/auth.routes')
 const app = express()
 
 app.use(express.json())
-console.log(typeof connectDB,"============")
 connectDB()
 
 app.use('/api/auth', authRoutes)

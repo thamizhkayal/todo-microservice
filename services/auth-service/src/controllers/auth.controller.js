@@ -77,7 +77,7 @@ exports.login = async(req,res)=>{
 exports.profile = async (req, res) => { 
   try {
     const user = await User.findById(req.user.userId).select('-password')
-    return res.json(user)
+    return res.json({user,"testing":"my "})
   } catch (err) { 
    return  res.status(500).json(err)
   }

@@ -1,0 +1,85 @@
+const Todo =
+require("../models/todo.model");
+
+exports.createTodo =
+async(req,res)=>{
+
+ try{
+
+   const todo =
+   await Todo.create({
+
+      userId:
+      req.user.userId,
+
+      title:
+      req.body.title
+
+   });
+
+   res.status(201)
+      .json(todo);
+
+ }catch(err){
+
+   res.status(500)
+      .json(err);
+
+ }
+
+    };
+
+    exports.getTodos =
+async(req,res)=>{
+
+ const todos =
+ await Todo.find({
+
+   userId:
+   req.user.userId
+
+ });
+
+ res.json(todos);
+
+    };
+
+    exports.updateTodo =
+async(req,res)=>{
+
+ const todo =
+ await Todo.findOneAndUpdate(
+
+ {
+   _id:req.params.id,
+   userId:req.user.userId
+ },
+
+ {
+   completed:true
+ },
+
+ {
+   new:true
+ });
+
+ res.json(todo);
+
+    };
+
+    exports.deleteTodo =
+async(req,res)=>{
+
+ await Todo.findOneAndDelete({
+
+   _id:req.params.id,
+
+   userId:req.user.userId
+
+ });
+
+ res.json({
+   message:"Deleted"
+ });
+
+};

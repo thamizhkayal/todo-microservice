@@ -9,22 +9,55 @@ services:
     env_file:
        - ./services/auth-service/.env
     
+    volumes:
+      - ./services/auth-service:/app
+      - /app/node_modules
+    
+    command: npm run dev
+    
     depends_on:
       - mongo
   
+  todo-service:
+    build:
+      context: ./services/todo-service
+    
+    ports:
+      - 5002:5002
+    
+    env_file:
+      ./services/todo-service/.env
+    
+    volumes:
+      - ./services/todo-service:/app
+      - /app/node_modules
+    
+    command: npm run dev
+
+    depends_on:
+      - todo-mongo
   mongo:
     
     image: mongo:8
 
     ports:
       - "27018:27017" # Expose MongoDB on port 27018 locally
-    
-    
+  
     volumes:
       - mongo_data:/data/db
+  todo-mongo:
+    image: mongo:8
+
+    ports:
+      - "27019:27017"
+    
+    volumes:
+      - todo_data:/data/db
+    
 
 volumes:
   mongo_data:
+  todo_data:
 
       
       

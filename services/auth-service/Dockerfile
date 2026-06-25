@@ -1,4 +1,4 @@
-FROM node:20
+FROM node:22-alpine
 
 WORKDIR /app
 
@@ -10,4 +10,4 @@ COPY . .
 
 EXPOSE 5001
 
-CMD ["node", "src/server.js"]
+CMD ["npm", "run", "dev"]
