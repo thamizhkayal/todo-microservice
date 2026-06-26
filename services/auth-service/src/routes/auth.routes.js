@@ -4,7 +4,9 @@ require("express").Router();
 const {
  register,
  login,
- profile
+ profile,
+ refreshToken,
+ logout
 }
 =
 require("../controllers/auth.controller");
@@ -24,6 +26,9 @@ router.post(
  login
 );
 
-router.get('/profile',authMiddleware,profile)
+router.get('/profile', authMiddleware, profile)
+
+router.post('/refresh-token', refreshToken)
+router.post('/logout', logout)
 
 module.exports = router;

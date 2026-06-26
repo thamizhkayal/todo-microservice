@@ -1,6 +1,7 @@
 const User = require('./../models/user.model')
 const bcrypt = require('bcrypt')
-const jwt = require('jsonwebtoken')
+const jwt = require('jsonwebtoken');
+const { generateAccessToken, generateRefreshToken } = require('../utils/token');
 
 // register
 exports.register = async(req,res)=>{
@@ -42,12 +43,12 @@ exports.login = async(req,res)=>{
 
  const {email,password}=req.body;
 
- const user =
- await User.findOne({email});
-
- if(!user){
-   return res.status(401);
- }
+ const user = await User.findOne({email});
+if (!user) {
+    return res.status(401).json({
+        message: "Invalid email or password"
+    });
+}
 
  const match =
  await bcrypt.compare(
@@ -60,15 +61,20 @@ exports.login = async(req,res)=>{
  }
 
  const token =
- jwt.sign(
+ generateAccessToken(
  {
      userId: user._id,
    role: user.role
- },
- process.env.JWT_SECRET,
- {
-   expiresIn:"1d"
- });
+   });
+  
+  const refreshToken = generateRefreshToken({ userId: user._id,role: user.role })
+  
+  res.cookie("refreshToken", refreshToken, {
+    httpOnly: true,
+     secure: process.env.NODE_ENV === "production",
+    sameSite: "lax",
+    maxAge:7*24*60*60*1000
+  })
 
  res.json({token});
 };
@@ -82,5 +88,35 @@ exports.profile = async (req, res) => {
    return  res.status(500).json(err)
   }
 }
+
+exports.refreshToken = async (req,res) => { 
+  try {
+    const refresh = req.cookies.refreshToken
+  
+  if (!refresh) {
+    return res.status(401).json({message:"Invalid Refresh Token"})
+  }
+  
+    const decoded = jwt.verify(refresh, process.env.REFRESH_SECRET)
+    const user = await User.findById(decoded.userId)
+
+    if (!user) { 
+      res.status(401).json({message:"User not exist"})
+    }
+    
+    const access = generateAccessToken({ userId: decoded.userId,role:decoded.role })
+    return res.json({
+      accessToken:access
+    })
+   }
+  catch (err) {
+    return res.status(401).json({message:"Invalid Refresh Token"})
+   }
+}
+
+exports.logout = async (req, res) => {
+  res.clearCookie("refreshToken")
+  res.json({message:"logout successfully"})
+ }
 
 
