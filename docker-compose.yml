@@ -1,4 +1,22 @@
 services:
+  
+  gateway:
+    build:
+      context: ./services/gateway
+
+    ports:
+      - "5000:5000"
+    
+    env_file:
+      - ./services/gateway/.env
+    
+    volumes:
+      - ./services/gateway:/app
+      - /app/node_modules
+    
+    command: npm run dev 
+    
+
   auth-service:
     build:
       context: ./services/auth-service
