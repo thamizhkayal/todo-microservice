@@ -9,7 +9,7 @@ const app = express()
 app.use(express.json())
 connectDB()
 
-app.use('/api/todos', todoRoutes)
+app.use('/', todoRoutes)
 
 app.listen(process.env.PORT | 5002, () => { 
       console.log(

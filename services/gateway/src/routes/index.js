@@ -1,11 +1,14 @@
 const router = require('express').Router()
 
-const authProxy = require('../proxy/auth.proxy')
-const todoProxy = require('../proxy/todo.proxy')
+const createProxy = require('../proxy/createProxy')
 
-router.use('/api/v1/auth', authProxy)
-router.use('/api/v1/todos', async (req, res) => {
-    res.send("TODO service")
- })
+router.use(
+    '/api/v1/auth',
+    createProxy({ target: process.env.AUTH_SERVICE, pathRewrite: { '^/api/v1/auth': '' } })
+)
+router.use(
+    '/api/v1/todos',
+    createProxy({ target: process.env.TODO_SERVICE, pathRewrite: { '^/api/v1/todos': '' } })
+)
 
 module.exports = router

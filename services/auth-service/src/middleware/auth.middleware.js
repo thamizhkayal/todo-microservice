@@ -9,7 +9,7 @@ module.exports = (req, res, next) => {
             })
         }
         const token = authHeader.split(" ")[1]
-        const decode = jwt.verify(token, process.env.JWT_SECRET)
+        const decode = jwt.verify(token, process.env.ACCESS_SECRET)
         req.user = decode
         next()
     }
