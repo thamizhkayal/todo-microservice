@@ -72,7 +72,19 @@ services:
     volumes:
       - todo_data:/data/db
     
+  frontend:
+    build:
+      context: ./frontend
 
+    ports:
+      - "3000:3000"
+
+    env_file:
+      - ./frontend/.env
+
+    volumes:
+      - ./frontend:/app
+      - /app/node_modules
 volumes:
   mongo_data:
   todo_data:

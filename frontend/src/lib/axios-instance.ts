@@ -1,6 +1,6 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios'
 
-const apiUrl = process.env.NEXT_PUBLIC_API_URL || ''
+const apiUrl = ''
 
 type RetriableRequestConfig = InternalAxiosRequestConfig & {
     _retry?: boolean
@@ -61,7 +61,7 @@ async function refreshAccessToken() {
     if (!refreshRequest) {
         refreshRequest = axios
             .post(
-                `${apiUrl}/api/v1/auth/refresh-token`,
+                '/api/v1/auth/refresh-token',
                 {},
                 {
                     withCredentials: true,
