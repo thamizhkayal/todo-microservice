@@ -42,12 +42,18 @@ exports.updateTodo = async (req, res) => {
 }
 
 exports.deleteTodo = async (req, res) => {
-    await Todo.findOneAndDelete({
+    const todo = await Todo.findOneAndDelete({
         _id: req.params.id,
-
-        userId: req.user.userId,
+        ...(req.user.role === 'ADMIN' ? {} : { userId: req.user.userId }),
     })
 
+    if (!todo) {
+        return res.status(403).json({
+            success: false,
+            message: 'Forbidden',
+        })
+    }
+    
     res.json({
         message: 'Deleted',
     })
