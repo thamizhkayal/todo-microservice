@@ -1,8 +1,9 @@
 const router = require('express').Router()
 
 const { createTodo, deleteTodo, getTodos, updateTodo } = require('../controllers/todo.controller')
-const authMiddleware = require('../middleware/auth.middleware')
-const authorize = require('../middleware/role.middleware')
+// const authMiddleware = require('../middleware/auth.middleware')
+// const authorize = require('../middleware/role.middleware')
+const { authMiddleware,authorize } = require('shared-auth')
 
 router.post('/', authMiddleware, createTodo)
 

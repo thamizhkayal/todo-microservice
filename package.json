@@ -1,0 +1,9 @@
+{
+    "name": "todo-microservice",
+    "private": true,
+    "workspaces": [
+        "packages/*",
+        "services/*",
+        "frontend"
+    ]
+}

@@ -38,16 +38,17 @@ services:
   
   todo-service:
     build:
-      context: ./services/todo-service
+      context: .
+      dockerfile: ./services/todo-service/Dockerfile
     
     ports:
       - 5002:5002
     
     env_file:
-      ./services/todo-service/.env
+      - ./services/todo-service/.env
     
     volumes:
-      - ./services/todo-service:/app
+      - .:/app
       - /app/node_modules
     
     command: npm run dev
