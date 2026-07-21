@@ -16,25 +16,31 @@ exports.createTodo = async (req, res) => {
 }
 
 exports.getTodos = async (req, res) => {
+
     const cacheKey = `todos:${req.user.userId}`
-    const cachedTodos = await redisClient.get(cacheKey)
+    let cachedTodos = null
+
+    try {
+        cachedTodos = await redisClient.get(cacheKey)
+    } catch (err) {
+        console.error('Redis GET failed:', err.message)
+    }
 
     if (cachedTodos) {
-        console.log('⚡ Cache Hit  =======>')
         return res.json(JSON.parse(cachedTodos))
     }
 
-    console.log('💾 Cache Miss =======>')
+    const todos = await Todo.find({ userId: req.user.userId })
 
-    const todos = await Todo.find({
-        userId: req.user.userId,
-    })
+    try {
+        await redisClient.set(cacheKey, JSON.stringify(todos), {
+            EX: 60,
+        })
+    } catch (err) {
+        console.error('Redis SET failed:', err.message)
+    }
 
-    await redisClient.set(cacheKey, JSON.stringify(todos), {
-        EX: 60,
-    })
-
-    res.json(todos)
+    return res.json(todos)
 }
 
 exports.updateTodo = async (req, res) => {
