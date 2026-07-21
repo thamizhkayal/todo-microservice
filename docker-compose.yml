@@ -86,9 +86,19 @@ services:
     volumes:
       - ./frontend:/app
       - /app/node_modules
+    
+  redis:
+    image: redis:7-alpine
+    container_name: redis
+
+    ports:
+      - "6379:6379"
+    volumes:
+      - redis_data:/data
 volumes:
   mongo_data:
   todo_data:
+  redis_data:
 
       
       

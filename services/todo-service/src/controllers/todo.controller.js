@@ -1,4 +1,5 @@
 const Todo = require('../models/todo.model')
+const redisClient = require('../config/redis')
 
 exports.createTodo = async (req, res) => {
     try {
@@ -15,8 +16,22 @@ exports.createTodo = async (req, res) => {
 }
 
 exports.getTodos = async (req, res) => {
+    const cacheKey = `todos:${req.user.userId}`
+    const cachedTodos = await redisClient.get(cacheKey)
+
+    if (cachedTodos) {
+        console.log('⚡ Cache Hit  =======>')
+        return res.json(JSON.parse(cachedTodos))
+    }
+
+    console.log('💾 Cache Miss =======>')
+
     const todos = await Todo.find({
         userId: req.user.userId,
+    })
+
+    await redisClient.set(cacheKey, JSON.stringify(todos), {
+        EX: 60,
     })
 
     res.json(todos)
