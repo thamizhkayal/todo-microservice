@@ -3,6 +3,11 @@ const redisClient = require('../config/redis')
 
 exports.createTodo = async (req, res) => {
     try {
+        await redisClient.del(`todos:${req.user.userId}`)
+    } catch (err) {
+        console.log('redis error =======>', err.message)
+    }
+    try {
         const todo = await Todo.create({
             userId: req.user.userId,
 
@@ -16,7 +21,6 @@ exports.createTodo = async (req, res) => {
 }
 
 exports.getTodos = async (req, res) => {
-
     const cacheKey = `todos:${req.user.userId}`
     let cachedTodos = null
 
@@ -30,7 +34,7 @@ exports.getTodos = async (req, res) => {
         return res.json(JSON.parse(cachedTodos))
     }
 
-    const todos = await Todo.find({ userId: req.user.userId })
+    const todos = await Todo.find({ userId: req.user.userId }).sort({ createdAt: -1 })
 
     try {
         await redisClient.set(cacheKey, JSON.stringify(todos), {
@@ -44,6 +48,11 @@ exports.getTodos = async (req, res) => {
 }
 
 exports.updateTodo = async (req, res) => {
+    try {
+        await redisClient.del(`todos:${req.user.userId}`)
+    } catch (err) {
+        console.log('redis error =======>', err.message)
+    }
     const todo = await Todo.findOneAndUpdate(
         {
             _id: req.params.id,
@@ -63,6 +72,11 @@ exports.updateTodo = async (req, res) => {
 }
 
 exports.deleteTodo = async (req, res) => {
+    try {
+        await redisClient.del(`todos:${req.user.userId}`)
+    } catch (err) {
+        console.log('redis error =======>', err.message)
+    }
     const todo = await Todo.findOneAndDelete({
         _id: req.params.id,
         ...(req.user.role === 'ADMIN' ? {} : { userId: req.user.userId }),
@@ -74,7 +88,7 @@ exports.deleteTodo = async (req, res) => {
             message: 'Forbidden',
         })
     }
-    
+
     res.json({
         message: 'Deleted',
     })

@@ -14,6 +14,6 @@ router.post('/login', login)
 router.get('/profile', authMiddleware, profile)
 
 router.post('/refresh-token', refreshToken)
-router.post('/logout', logout)
+router.post('/logout', authMiddleware, logout)
 
 module.exports = router
