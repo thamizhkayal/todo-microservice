@@ -1,5 +1,7 @@
 const Todo = require('../models/todo.model')
 const redisClient = require('../config/redis')
+const { publish } = require('../kafka/producer')
+const TOPICS = require('../kafka/topics')
 
 exports.createTodo = async (req, res) => {
     try {
@@ -14,9 +16,23 @@ exports.createTodo = async (req, res) => {
             title: req.body.title,
         })
 
-        res.status(201).json(todo)
+        // kafka
+        await publish(TOPICS.TODO_CREATED, {
+            event: TOPICS.TODO_CREATED,
+            todoId: todo._id,
+            title: todo.title,
+            userId: todo.userId,
+        })
+
+        return res.status(201).json(todo)
     } catch (err) {
-        res.status(500).json(err)
+        console.error('❌ Create Todo Error')
+        console.error(err)
+        console.error(err.stack)
+
+        res.status(500).json({
+            message: err.message,
+        })
     }
 }
 
