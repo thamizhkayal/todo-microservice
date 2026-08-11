@@ -1,6 +1,6 @@
 import axios, { AxiosError, InternalAxiosRequestConfig } from 'axios'
 
-const apiUrl = ''
+const apiUrl = '' //process.env.NEXT_PUBLIC_API_URL
 
 type RetriableRequestConfig = InternalAxiosRequestConfig & {
     _retry?: boolean

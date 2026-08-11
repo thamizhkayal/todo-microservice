@@ -21,7 +21,7 @@ async function startServer() {
         app.listen(PORT, () => {
             console.log(`🚀 TODO Service Server running on port ${PORT}`)
         })
-    } catch (e) {
+    } catch (err) {
         console.error('Failed to start application:', err)
         process.exit(1)
     }

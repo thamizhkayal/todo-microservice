@@ -8,12 +8,13 @@ const router = require('./routes/index')
 const app = express()
 const PORT = process.env.PORT || 5000
 
-app.use(express.json())
+// app.use(express.json())
 app.use(morgan('dev'))
 app.use(
     cors({
         origin: ['*', 'http://localhost:3000'],
         methods: ['GET', 'POST', 'PUT', 'DELETE'],
+        credentials: true,
     })
 )
 app.get('', async (req, res) => {
@@ -31,5 +32,5 @@ app.post('/experiment', (req, res) => {
 app.use(router)
 
 app.listen(PORT, () => {
-    console.log(`Gateway running at ${PORT} prot `)
- })
+    console.log(`Gateway running at ${PORT} port `)
+})

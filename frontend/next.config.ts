@@ -1,4 +1,4 @@
-import type { NextConfig } from "next";
+import type { NextConfig } from 'next'
 
 const backendUrl = process.env.API_PROXY_TARGET || 'http://localhost:5000'
 
@@ -13,4 +13,4 @@ const nextConfig: NextConfig = {
     },
 }
 
-export default nextConfig;
+export default nextConfig
