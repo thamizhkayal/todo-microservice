@@ -6,7 +6,7 @@ const redisClient = require('./config/redis')
 const cors = require('cors')
 
 const authRoutes = require('./routes/auth.routes')
-const { connectConsumer } = require('./kafka/consumer')
+const { connectConsumer, consumer1 } = require('./kafka/consumer')
 
 const app = express()
 const PORT = process.env.PORT | 5001
@@ -32,7 +32,7 @@ async function startServer() {
     try {
         await connectDB()
         await redisClient.connect()
-        await connectConsumer()
+        await connectConsumer(consumer1)
 
         app.listen(PORT, () => {
             console.log(`🚀 Auth Service Server running on port ${PORT}`)

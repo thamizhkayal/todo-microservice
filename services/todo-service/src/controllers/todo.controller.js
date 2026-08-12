@@ -2,6 +2,9 @@ const Todo = require('../models/todo.model')
 const redisClient = require('../config/redis')
 const { publish } = require('../kafka/producer')
 const TOPICS = require('../kafka/topics')
+const { randomUUID } = require('crypto')
+const OutboxEvent = require('../models/outbox-event.model')
+const mongoose = require('mongoose')
 
 exports.createTodo = async (req, res) => {
     try {
@@ -9,22 +12,36 @@ exports.createTodo = async (req, res) => {
     } catch (err) {
         console.log('redis error =======>', err.message)
     }
+    const session = await mongoose.startSession()
+
     try {
-        const todo = await Todo.create({
-            userId: req.user.userId,
+        let todo
 
-            title: req.body.title,
+        await session.withTransaction(async () => {
+            todo = await Todo.create([{ userId: req.user.userId, title: req.body.title }], {
+                session,
+            })
+
+            const eventId = randomUUID()
+            await OutboxEvent.create(
+                [
+                    {
+                        eventId,
+                        topic: TOPICS.TODO_CREATED,
+                        payload: {
+                            eventId,
+                            event: TOPICS.TODO_CREATED,
+                            todoId: todo[0]._id,
+                            title: todo[0].title,
+                            userId: todo[0].userId,
+                        },
+                    },
+                ],
+                { session }
+            )
         })
 
-        // kafka
-        await publish(TOPICS.TODO_CREATED, {
-            event: TOPICS.TODO_CREATED,
-            todoId: todo._id,
-            title: todo.title,
-            userId: todo.userId,
-        })
-
-        return res.status(201).json(todo)
+        return res.status(201).json(todo[0])
     } catch (err) {
         console.error('❌ Create Todo Error')
         console.error(err)
@@ -33,6 +50,8 @@ exports.createTodo = async (req, res) => {
         res.status(500).json({
             message: err.message,
         })
+    } finally {
+        await session.endSession()
     }
 }
 
